@@ -5,81 +5,171 @@ namespace Task2_1
     /// </summary>
     enum ActionType
     {
-        None = 1,
-        Double = 2,
-        Triple = 3
+        /// <summary>
+        /// Значение по умолчанию.
+        /// </summary>
+        None = 0,
+        /// <summary>
+        /// Увеличить вдвое.
+        /// </summary>
+        Double,
+        /// <summary>
+        /// Увеличить втрое.
+        /// </summary>
+        Triple
     }
 
+    /// <summary>
+    /// Коды ошибок.
+    /// </summary>
+    enum ErrorCode
+    {
+        /// <summary>
+        /// Значение по умолчанию.
+        /// </summary>
+        None = 0,
+
+        /// <summary>
+        /// Неправильное преобразование к типу Enum.
+        /// </summary>
+        ConvertEnum = 1,
+
+        /// <summary>
+        /// Неправильное преобразование к целому числу.
+        /// </summary>
+        ConvertToInt = 2,
+
+        /// <summary>
+        /// Неправильное преобразование к вещественному числу.
+        /// </summary>
+        ConvertToDouble = 3,
+
+        /// <summary>
+        /// Неправильный выбор действия.
+        /// </summary>
+        ActionType = 4
+    }
+
+    /// <summary>
+    /// Точка входа в программу.
+    /// </summary>
     internal class Program
     {
         /// <summary>
-        /// Точка входа в программу.
+        /// Основная функция.
         /// </summary>
+        /// <param name="args"> Список аргументов.</param>
         static void Main(string[] args)
         {
             double number = GetDouble("number = ");
-            ActionType action = GetActionType();
-
-            double result;
-            if (action == ActionType.None)
+            ActionType actionType = GetActionType();
+            switch (actionType)
             {
-                result = number;
+                case (ActionType.None):
+                    {
+                        Console.WriteLine($"result = {number}");
+                        break;
+                    }
+                case (ActionType.Double):
+                    {
+                        double result = GetDoubleResult(number, 2);
+                        Console.WriteLine($"result = {result}");
+                        break;
+                    }
+                case (ActionType.Triple):
+                    {
+                        double result = GetTripleResult(number);
+                        Console.WriteLine($"result = {result}");
+                        break;
+                    }
+                default:
+                    {
+                        Console.WriteLine("Неправильный выбор действия");
+                        Environment.Exit((int)ErrorCode.ActionType);
+                        break;
+                    }
             }
-            else if (action == ActionType.Double)
-            {
-                result = number * 2;
-            }
-            else if (action == ActionType.Triple)
-            {
-                result = number * 3;
-            }
-            else
-            {
-                result = number;
-            }
-
-            Console.WriteLine($"result = {result}");
         }
 
         /// <summary>
-        /// Считывает вещественное число с клавиатуры.
+        /// Увеличивает число вдвое.
         /// </summary>
-        /// <param name="message"> Приглашение для пользователя. </param>
-        /// <returns> Введённое число. </returns>
-        private static double GetDouble(string message)
+        /// <param name="number"> Исходное число. </param>
+        /// <param name="factor"> Множитель. </param>
+        /// <returns> Результат умножения.</returns>
+        private static double GetDoubleResult(double number, int factor)
         {
-            while (true)
-            {
-                Console.Write(message);
-                string input = Console.ReadLine();
-                if (double.TryParse(input, out double result))
-                    return result;
-                Console.WriteLine("Ошибка ввода. Введите число.");
-            }
+            return number * factor;
         }
 
         /// <summary>
-        /// Считывает выбор действия с клавиатуры.
+        /// Увеличивает число втрое.
         /// </summary>
-        /// <returns> Выбранное действие. </returns>
+        /// <param name="number"> Исходное число. </param>
+        /// <returns> Результат умножения на три.</returns>
+        private static double GetTripleResult(double number)
+        {
+            return number * 3;
+        }
+
+        /// <summary>
+        /// Получает действие от пользователя.
+        /// </summary>
+        /// <returns> Действие. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static ActionType GetActionType()
         {
             Console.WriteLine("Выберите действие:");
-            Console.WriteLine("1 - оставить без изменения");
-            Console.WriteLine("2 - увеличить вдвое");
-            Console.WriteLine("3 - увеличить втрое");
+            Console.WriteLine("0 - оставить без изменения");
+            Console.WriteLine("1 - увеличить вдвое");
+            Console.WriteLine("2 - увеличить втрое");
 
-            while (true)
+            int choice = GetInt("choice = ");
+            if (!Enum.IsDefined(typeof(ActionType), choice))
             {
-                Console.Write("choice = ");
-                string input = Console.ReadLine();
-                if (int.TryParse(input, out int choice) &&
-                    Enum.IsDefined(typeof(ActionType), choice))
-                {
-                    return (ActionType)choice;
-                }
-                Console.WriteLine("Ошибка ввода. Введите 1, 2 или 3.");
+                Console.WriteLine("Неправильный выбор");
+                Environment.Exit((int)ErrorCode.ConvertEnum);
             }
+
+            return (ActionType)choice;
+        }
+
+        /// <summary>
+        /// Получает целое число из консоли.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю.</param>
+        /// <returns> Целое число. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static int GetInt(string message)
+        {
+            Console.Write(message);
+            string? input = Console.ReadLine();
+            if (!int.TryParse(input, out int result))
+            {
+                Console.WriteLine("Введено не целое число");
+                Environment.Exit((int)ErrorCode.ConvertToInt);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Получает вещественное число.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Вещественное число.</returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки.</remarks>
+        private static double GetDouble(string message)
+        {
+            Console.Write(message);
+            string? input = Console.ReadLine();
+            if (!double.TryParse(input, out double result))
+            {
+                Console.WriteLine("Введено не вещественное число");
+                Environment.Exit((int)ErrorCode.ConvertToDouble);
+            }
+
+            return result;
         }
     }
 }
