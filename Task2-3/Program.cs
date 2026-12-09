@@ -1,4 +1,4 @@
-namespace Task2_3_15
+namespace Task2_3
 {
     internal class Program
     {
