@@ -11,9 +11,9 @@ namespace Tassk1_2
             double a = GetNumber("a = ");
             double b = GetNumber("b = ");
 
-            double c = Math.Sqrt(a * a + b * b);
-            double perimeter = a + b + c;
-            double area = a * b / 2.0;
+            double c = Hypotenuse(a, b);
+            double perimeter = Perimeter(a, b, c);
+            double area = Area(a, b);
 
             Console.WriteLine($"c = {c}");
             Console.WriteLine($"P = {perimeter}");
@@ -21,11 +21,45 @@ namespace Tassk1_2
         }
 
         /// <summary>
+        /// Вычисляет гипотенузу прямоугольного треугольника.
+        /// </summary>
+        /// <param name="a"> Первый катет. </param>
+        /// <param name="b"> Второй катет. </param>
+        /// <returns> Гипотенуза. </returns>
+        static double Hypotenuse(double a, double b)
+        {
+            return Math.Sqrt(a * a + b * b);
+        }
+
+        /// <summary>
+        /// Вычисляет периметр прямоугольного треугольника.
+        /// </summary>
+        /// <param name="a"> Первый катет. </param>
+        /// <param name="b"> Второй катет. </param>
+        /// <param name="c"> Гипотенуза. </param>
+        /// <returns> Периметр. </returns>
+        static double Perimeter(double a, double b, double c)
+        {
+            return a + b + c;
+        }
+
+        /// <summary>
+        /// Вычисляет площадь прямоугольного треугольника.
+        /// </summary>
+        /// <param name="a"> Первый катет. </param>
+        /// <param name="b"> Второй катет. </param>
+        /// <returns> Площадь. </returns>
+        static double Area(double a, double b)
+        {
+            return a * b / 2.0;
+        }
+
+        /// <summary>
         /// Считывает число с клавиатуры.
         /// </summary>
         /// <param name="message"> Надпись для пользователя. </param>
-        /// <returns> Число.</returns>
-        private static double GetNumber(string message)
+        /// <returns> Число. </returns>
+        static double GetNumber(string message)
         {
             Console.Write(message);
             string input = Console.ReadLine();
@@ -33,4 +67,3 @@ namespace Tassk1_2
         }
     }
 }
-
