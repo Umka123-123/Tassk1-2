@@ -11,9 +11,9 @@ namespace Tassk1_2
             double a = GetNumber("a = ");
             double b = GetNumber("b = ");
 
-            double c = Hypotenuse(a, b);
-            double perimeter = Perimeter(a, b, c);
-            double area = Area(a, b);
+            double Hypotenuse = GetHypotenuse(a, b);
+            double perimeter = GetPerimeter(a, b, c);
+            double area = GetArea(a, b);
 
             Console.WriteLine($"c = {c}");
             Console.WriteLine($"P = {perimeter}");
@@ -26,7 +26,7 @@ namespace Tassk1_2
         /// <param name="a"> Первый катет. </param>
         /// <param name="b"> Второй катет. </param>
         /// <returns> Гипотенуза. </returns>
-        static double Hypotenuse(double a, double b)
+        static double GetHypotenuse(double a, double b)
         {
             return Math.Sqrt(a * a + b * b);
         }
@@ -38,7 +38,7 @@ namespace Tassk1_2
         /// <param name="b"> Второй катет. </param>
         /// <param name="c"> Гипотенуза. </param>
         /// <returns> Периметр. </returns>
-        static double Perimeter(double a, double b, double c)
+        static double GetPerimeter(double a, double b, double c)
         {
             return a + b + c;
         }
@@ -49,7 +49,7 @@ namespace Tassk1_2
         /// <param name="a"> Первый катет. </param>
         /// <param name="b"> Второй катет. </param>
         /// <returns> Площадь. </returns>
-        static double Area(double a, double b)
+        static double GetArea(double a, double b)
         {
             return a * b / 2.0;
         }
