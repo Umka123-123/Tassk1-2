@@ -1,24 +1,50 @@
-namespace Task2_1
+namespace Tassk1_3
 {
     /// <summary>
-    /// Действия над числом.
+    /// Режимы работы программы.
     /// </summary>
-    enum ActionType
+    enum ModeType
     {
         /// <summary>
-        /// Оставить без изменения.
+        /// Значение по умолчанию.
         /// </summary>
         None = 0,
 
         /// <summary>
-        /// Увеличить вдвое.
+        /// Вычислить количество теплоты.
         /// </summary>
-        Double,
+        Heat
+    }
+
+    /// <summary>
+    /// Коды ошибок.
+    /// </summary>
+    enum ErrorCode
+    {
+        /// <summary>
+        /// Значение по умолчанию.
+        /// </summary>
+        None = 0,
 
         /// <summary>
-        /// Увеличить втрое.
+        /// Неправильное преобразование к типу Enum.
         /// </summary>
-        Triple
+        ConvertEnum = 1,
+
+        /// <summary>
+        /// Неправильное преобразование к целому числу.
+        /// </summary>
+        ConvertToInt = 2,
+
+        /// <summary>
+        /// Неправильное преобразование к вещественному числу.
+        /// </summary>
+        ConvertToDouble = 3,
+
+        /// <summary>
+        /// Неправильный выбор режима.
+        /// </summary>
+        ModeType = 4
     }
 
     /// <summary>
@@ -32,71 +58,102 @@ namespace Task2_1
         /// <param name="args"> Список аргументов. </param>
         static void Main(string[] args)
         {
-            // Считываем исходное число с клавиатуры
-            double number = GetNumber("number = ");
+            ModeType modeType = GetModeType();
 
-            // Получаем выбранное пользователем действие
-            ActionType action = GetAction();
+            switch (modeType)
+            {
+                case ModeType.None:
+                    {
+                        Console.WriteLine("Режим не выбран");
+                        break;
+                    }
+                case ModeType.Heat:
+                    {
+                        double m = GetDouble("m = ");
+                        double lambda = GetDouble("λ = ");
 
-            // Применяем действие к числу и получаем результат
-            double result = ApplyAction(number, action);
+                        double q = GetHeat(m, lambda);
 
-            // Выводим результат на экран
-            Console.WriteLine($"result = {result}");
+                        Console.WriteLine($"Q = {q}");
+                        break;
+                    }
+                default:
+                    {
+                        Console.WriteLine("Неправильный выбор режима");
+                        Environment.Exit((int)ErrorCode.ModeType);
+                        break;
+                    }
+            }
         }
 
         /// <summary>
-        /// Применяет выбранное действие к числу.
+        /// Вычисляет количество теплоты при плавлении.
         /// </summary>
-        /// <param name="number"> Исходное число. </param>
-        /// <param name="action"> Действие. </param>
-        /// <returns> Результат. </returns>
-        static double ApplyAction(double number, ActionType action)
+        /// <param name="m"> Масса. </param>
+        /// <param name="lambda"> Удельная теплота плавления. </param>
+        /// <returns> Количество теплоты. </returns>
+        private static double GetHeat(double m, double lambda)
         {
-            // Если выбрано «увеличить вдвое» — умножаем на 2
-            if (action == ActionType.Double)
-                return number * 2;
-
-            // Если выбрано «увеличить втрое» — умножаем на 3
-            if (action == ActionType.Triple)
-                return number * 3;
-
-            // Иначе (None) — возвращаем число без изменений
-            return number;
+            return lambda * m;
         }
 
         /// <summary>
-        /// Получает действие от пользователя.
+        /// Получает режим работы от пользователя.
         /// </summary>
-        /// <returns> Действие. </returns>
-        static ActionType GetAction()
+        /// <returns> Режим. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static ModeType GetModeType()
         {
-            // Выводим меню выбора действия
-            Console.WriteLine("Выберите действие:");
-            Console.WriteLine("0 - оставить без изменения");
-            Console.WriteLine("1 - увеличить вдвое");
-            Console.WriteLine("2 - увеличить втрое");
+            Console.WriteLine("Выберите режим:");
+            Console.WriteLine("0 - ничего не делать");
+            Console.WriteLine("1 - вычислить количество теплоты Q = λ · m");
 
-            // Считываем номер действия и преобразуем в enum
-            int choice = (int)GetNumber("choice = ");
-            return (ActionType)choice;
+            int choice = GetInt("choice = ");
+            if (!Enum.IsDefined(typeof(ModeType), choice))
+            {
+                Console.WriteLine("Неправильный выбор");
+                Environment.Exit((int)ErrorCode.ConvertEnum);
+            }
+
+            return (ModeType)choice;
         }
 
         /// <summary>
-        /// Считывает число с клавиатуры.
+        /// Получает целое число из консоли.
         /// </summary>
-        /// <param name="message"> Надпись для пользователя. </param>
-        /// <returns> Число. </returns>
-        static double GetNumber(string message)
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Целое число. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static int GetInt(string message)
         {
-            // Выводим подсказку (например, "number = ")
             Console.Write(message);
+            string? input = Console.ReadLine();
+            if (!int.TryParse(input, out int result))
+            {
+                Console.WriteLine("Введено не целое число");
+                Environment.Exit((int)ErrorCode.ConvertToInt);
+            }
 
-            // Читаем строку, введённую пользователем
-            string input = Console.ReadLine();
+            return result;
+        }
 
-            // Преобразуем строку в вещественное число и возвращаем
-            return double.Parse(input);
+        /// <summary>
+        /// Получает вещественное число.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Вещественное число. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static double GetDouble(string message)
+        {
+            Console.Write(message);
+            string? input = Console.ReadLine();
+            if (!double.TryParse(input, out double result))
+            {
+                Console.WriteLine("Введено не вещественное число");
+                Environment.Exit((int)ErrorCode.ConvertToDouble);
+            }
+
+            return result;
         }
     }
 }
