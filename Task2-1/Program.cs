@@ -1,7 +1,7 @@
-namespace Tassk2_1
+namespace Task2_1
 {
     /// <summary>
-    /// Перечислимый тип для выбора действия.
+    /// Действия над числом.
     /// </summary>
     enum ActionType
     {
@@ -9,11 +9,14 @@ namespace Tassk2_1
         /// Значение по умолчанию.
         /// </summary>
         None = 0,
-
         /// <summary>
-        /// Вычислить количество теплоты.
+        /// Увеличить вдвое.
         /// </summary>
-        Heat
+        Double,
+        /// <summary>
+        /// Увеличить втрое.
+        /// </summary>
+        Triple
     }
 
     /// <summary>
@@ -32,33 +35,23 @@ namespace Tassk2_1
         ConvertEnum = 1,
 
         /// <summary>
-        /// Недопустимая масса.
-        /// </summary>
-        DomainMass = 2,
-
-        /// <summary>
         /// Неправильное преобразование к целому числу.
         /// </summary>
-        ConvertToInt = 3,
-
-        /// <summary>
-        /// Недопустимая удельная теплота плавления.
-        /// </summary>
-        DomainLambda = 4,
+        ConvertToInt = 2,
 
         /// <summary>
         /// Неправильное преобразование к вещественному числу.
         /// </summary>
-        ConvertToDouble = 5,
+        ConvertToDouble = 3,
 
         /// <summary>
         /// Неправильный выбор действия.
         /// </summary>
-        ActionType = 6
+        ActionType = 4
     }
 
     /// <summary>
-    /// Точка входа.
+    /// Точка входа в программу.
     /// </summary>
     internal class Program
     {
@@ -68,16 +61,25 @@ namespace Tassk2_1
         /// <param name="args"> Список аргументов.</param>
         static void Main(string[] args)
         {
-            double m = GetMass("Введите массу m = ");
-            double lambda = GetLambda("Введите удельную теплоту плавления λ = ");
+            double number = GetDouble("number = ");
             ActionType actionType = GetActionType();
-
             switch (actionType)
             {
-                case ActionType.Heat:
+                case (ActionType.None):
                     {
-                        double q = GetHeat(m, lambda);
-                        Console.WriteLine($"Количество теплоты Q = {q}");
+                        Console.WriteLine($"result = {number}");
+                        break;
+                    }
+                case (ActionType.Double):
+                    {
+                        double result = GetDoubleResult(number, 2);
+                        Console.WriteLine($"result = {result}");
+                        break;
+                    }
+                case (ActionType.Triple):
+                    {
+                        double result = GetTripleResult(number);
+                        Console.WriteLine($"result = {result}");
                         break;
                     }
                 default:
@@ -90,73 +92,52 @@ namespace Tassk2_1
         }
 
         /// <summary>
-        /// Вычисляет количество теплоты при плавлении.
+        /// Увеличивает число вдвое.
         /// </summary>
-        /// <param name="m"> Масса. </param>
-        /// <param name="lambda"> Удельная теплота плавления. </param>
-        /// <returns> Количество теплоты. </returns>
-        private static double GetHeat(double m, double lambda)
+        /// <param name="number"> Исходное число. </param>
+        /// <param name="factor"> Множитель. </param>
+        /// <returns> Результат умножения.</returns>
+        private static double GetDoubleResult(double number, int factor)
         {
-            return lambda * m;
+            return number * factor;
+        }
+
+        /// <summary>
+        /// Увеличивает число втрое.
+        /// </summary>
+        /// <param name="number"> Исходное число. </param>
+        /// <returns> Результат умножения на три.</returns>
+        private static double GetTripleResult(double number)
+        {
+            return number * 3;
         }
 
         /// <summary>
         /// Получает действие от пользователя.
         /// </summary>
         /// <returns> Действие. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static ActionType GetActionType()
         {
-            Console.WriteLine("Выберите действие: Heat");
-            string? input = Console.ReadLine();
-            if (!Enum.TryParse(input, ignoreCase: true, out ActionType result))
+            Console.WriteLine("Выберите действие:");
+            Console.WriteLine("0 - оставить без изменения");
+            Console.WriteLine("1 - увеличить вдвое");
+            Console.WriteLine("2 - увеличить втрое");
+
+            int choice = GetInt("choice = ");
+            if (!Enum.IsDefined(typeof(ActionType), choice))
             {
                 Console.WriteLine("Неправильный выбор");
                 Environment.Exit((int)ErrorCode.ConvertEnum);
             }
 
-            return result;
-        }
-
-        /// <summary>
-        /// Получает массу.
-        /// </summary>
-        /// <param name="message"> Сообщение пользователю. </param>
-        /// <returns> Масса. </returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
-        private static double GetMass(string message)
-        {
-            double m = GetDouble(message);
-            if (m <= 0)
-            {
-                Console.WriteLine("Масса должна быть больше нуля");
-                Environment.Exit((int)ErrorCode.DomainMass);
-            }
-
-            return m;
-        }
-
-        /// <summary>
-        /// Получает удельную теплоту плавления.
-        /// </summary>
-        /// <param name="message"> Сообщение пользователю. </param>
-        /// <returns> Удельная теплота плавления. </returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
-        private static double GetLambda(string message)
-        {
-            double lambda = GetDouble(message);
-            if (lambda <= 0)
-            {
-                Console.WriteLine("Удельная теплота плавления должна быть больше нуля");
-                Environment.Exit((int)ErrorCode.DomainLambda);
-            }
-
-            return lambda;
+            return (ActionType)choice;
         }
 
         /// <summary>
         /// Получает целое число из консоли.
         /// </summary>
-        /// <param name="message"> Сообщение пользователю. </param>
+        /// <param name="message"> Сообщение пользователю.</param>
         /// <returns> Целое число. </returns>
         /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static int GetInt(string message)
@@ -176,8 +157,8 @@ namespace Tassk2_1
         /// Получает вещественное число.
         /// </summary>
         /// <param name="message"> Сообщение пользователю. </param>
-        /// <returns> Вещественное число. </returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        /// <returns> Вещественное число.</returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки.</remarks>
         private static double GetDouble(string message)
         {
             Console.Write(message);
