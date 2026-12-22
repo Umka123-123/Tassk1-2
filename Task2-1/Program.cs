@@ -1,9 +1,9 @@
 namespace Tassk1_3
 {
     /// <summary>
-    /// Режимы работы программы.
+    /// Перечислимый тип для выбора действия.
     /// </summary>
-    enum ModeType
+    enum ActionType
     {
         /// <summary>
         /// Значение по умолчанию.
@@ -32,55 +32,58 @@ namespace Tassk1_3
         ConvertEnum = 1,
 
         /// <summary>
+        /// Недопустимая масса.
+        /// </summary>
+        DomainMass = 2,
+
+        /// <summary>
         /// Неправильное преобразование к целому числу.
         /// </summary>
-        ConvertToInt = 2,
+        ConvertToInt = 3,
+
+        /// <summary>
+        /// Недопустимая удельная теплота плавления.
+        /// </summary>
+        DomainLambda = 4,
 
         /// <summary>
         /// Неправильное преобразование к вещественному числу.
         /// </summary>
-        ConvertToDouble = 3,
+        ConvertToDouble = 5,
 
         /// <summary>
-        /// Неправильный выбор режима.
+        /// Неправильный выбор действия.
         /// </summary>
-        ModeType = 4
+        ActionType = 6
     }
 
     /// <summary>
-    /// Точка входа в программу.
+    /// Точка входа.
     /// </summary>
     internal class Program
     {
         /// <summary>
         /// Основная функция.
         /// </summary>
-        /// <param name="args"> Список аргументов. </param>
+        /// <param name="args"> Список аргументов.</param>
         static void Main(string[] args)
         {
-            ModeType modeType = GetModeType();
+            double m = GetMass("Введите массу m = ");
+            double lambda = GetLambda("Введите удельную теплоту плавления λ = ");
+            ActionType actionType = GetActionType();
 
-            switch (modeType)
+            switch (actionType)
             {
-                case ModeType.None:
+                case ActionType.Heat:
                     {
-                        Console.WriteLine("Режим не выбран");
-                        break;
-                    }
-                case ModeType.Heat:
-                    {
-                        double m = GetDouble("m = ");
-                        double lambda = GetDouble("λ = ");
-
                         double q = GetHeat(m, lambda);
-
-                        Console.WriteLine($"Q = {q}");
+                        Console.WriteLine($"Количество теплоты Q = {q}");
                         break;
                     }
                 default:
                     {
-                        Console.WriteLine("Неправильный выбор режима");
-                        Environment.Exit((int)ErrorCode.ModeType);
+                        Console.WriteLine("Неправильный выбор действия");
+                        Environment.Exit((int)ErrorCode.ActionType);
                         break;
                     }
             }
@@ -98,24 +101,56 @@ namespace Tassk1_3
         }
 
         /// <summary>
-        /// Получает режим работы от пользователя.
+        /// Получает действие от пользователя.
         /// </summary>
-        /// <returns> Режим. </returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
-        private static ModeType GetModeType()
+        /// <returns> Действие. </returns>
+        private static ActionType GetActionType()
         {
-            Console.WriteLine("Выберите режим:");
-            Console.WriteLine("0 - ничего не делать");
-            Console.WriteLine("1 - вычислить количество теплоты Q = λ · m");
-
-            int choice = GetInt("choice = ");
-            if (!Enum.IsDefined(typeof(ModeType), choice))
+            Console.WriteLine("Выберите действие: Heat");
+            string? input = Console.ReadLine();
+            if (!Enum.TryParse(input, ignoreCase: true, out ActionType result))
             {
                 Console.WriteLine("Неправильный выбор");
                 Environment.Exit((int)ErrorCode.ConvertEnum);
             }
 
-            return (ModeType)choice;
+            return result;
+        }
+
+        /// <summary>
+        /// Получает массу.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Масса. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static double GetMass(string message)
+        {
+            double m = GetDouble(message);
+            if (m <= 0)
+            {
+                Console.WriteLine("Масса должна быть больше нуля");
+                Environment.Exit((int)ErrorCode.DomainMass);
+            }
+
+            return m;
+        }
+
+        /// <summary>
+        /// Получает удельную теплоту плавления.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Удельная теплота плавления. </returns>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
+        private static double GetLambda(string message)
+        {
+            double lambda = GetDouble(message);
+            if (lambda <= 0)
+            {
+                Console.WriteLine("Удельная теплота плавления должна быть больше нуля");
+                Environment.Exit((int)ErrorCode.DomainLambda);
+            }
+
+            return lambda;
         }
 
         /// <summary>
