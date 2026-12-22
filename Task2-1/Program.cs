@@ -1,4 +1,4 @@
-namespace Tassk1_3
+namespace Tassk2_1
 {
     /// <summary>
     /// Перечислимый тип для выбора действия.
