@@ -1,7 +1,7 @@
 namespace Task2_1
 {
     /// <summary>
-    /// Действия над числом.
+    /// Перечислимый тип для выбора действия.
     /// </summary>
     enum ActionType
     {
@@ -9,10 +9,12 @@ namespace Task2_1
         /// Значение по умолчанию.
         /// </summary>
         None = 0,
+
         /// <summary>
         /// Увеличить вдвое.
         /// </summary>
         Double,
+
         /// <summary>
         /// Увеличить втрое.
         /// </summary>
@@ -51,10 +53,20 @@ namespace Task2_1
     }
 
     /// <summary>
-    /// Точка входа в программу.
+    /// Точка входа.
     /// </summary>
     internal class Program
     {
+        /// <summary>
+        /// Множитель для действия «увеличить вдвое».
+        /// </summary>
+        private const double DoubleFactor = 2.0;
+
+        /// <summary>
+        /// Множитель для действия «увеличить втрое».
+        /// </summary>
+        private const double TripleFactor = 3.0;
+
         /// <summary>
         /// Основная функция.
         /// </summary>
@@ -63,22 +75,23 @@ namespace Task2_1
         {
             double number = GetDouble("number = ");
             ActionType actionType = GetActionType();
+
             switch (actionType)
             {
-                case (ActionType.None):
+                case ActionType.None:
                     {
                         Console.WriteLine($"result = {number}");
                         break;
                     }
-                case (ActionType.Double):
+                case ActionType.Double:
                     {
-                        double result = GetDoubleResult(number, 2);
+                        double result = GetDoubleResult(number, DoubleFactor);
                         Console.WriteLine($"result = {result}");
                         break;
                     }
-                case (ActionType.Triple):
+                case ActionType.Triple:
                     {
-                        double result = GetTripleResult(number);
+                        double result = GetTripleResult(number, TripleFactor);
                         Console.WriteLine($"result = {result}");
                         break;
                     }
@@ -97,7 +110,7 @@ namespace Task2_1
         /// <param name="number"> Исходное число. </param>
         /// <param name="factor"> Множитель. </param>
         /// <returns> Результат умножения.</returns>
-        private static double GetDoubleResult(double number, int factor)
+        private static double GetDoubleResult(double number, double factor)
         {
             return number * factor;
         }
@@ -106,38 +119,34 @@ namespace Task2_1
         /// Увеличивает число втрое.
         /// </summary>
         /// <param name="number"> Исходное число. </param>
+        /// <param name="factor"> Множитель. </param>
         /// <returns> Результат умножения на три.</returns>
-        private static double GetTripleResult(double number)
+        private static double GetTripleResult(double number, double factor)
         {
-            return number * 3;
+            return number * factor;
         }
 
         /// <summary>
         /// Получает действие от пользователя.
         /// </summary>
         /// <returns> Действие. </returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static ActionType GetActionType()
         {
-            Console.WriteLine("Выберите действие:");
-            Console.WriteLine("0 - оставить без изменения");
-            Console.WriteLine("1 - увеличить вдвое");
-            Console.WriteLine("2 - увеличить втрое");
-
-            int choice = GetInt("choice = ");
-            if (!Enum.IsDefined(typeof(ActionType), choice))
+            Console.WriteLine("Выберите действие: None, Double или Triple");
+            string? input = Console.ReadLine();
+            if (!Enum.TryParse(input, ignoreCase: true, out ActionType result))
             {
                 Console.WriteLine("Неправильный выбор");
                 Environment.Exit((int)ErrorCode.ConvertEnum);
             }
 
-            return (ActionType)choice;
+            return result;
         }
 
         /// <summary>
         /// Получает целое число из консоли.
         /// </summary>
-        /// <param name="message"> Сообщение пользователю.</param>
+        /// <param name="message"> Сообщение пользователю. </param>
         /// <returns> Целое число. </returns>
         /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static int GetInt(string message)
@@ -158,7 +167,7 @@ namespace Task2_1
         /// </summary>
         /// <param name="message"> Сообщение пользователю. </param>
         /// <returns> Вещественное число.</returns>
-        /// <remarks> Аварийно завершает программу с кодом ошибки.</remarks>
+        /// <remarks> Аварийно завершает программу с кодом ошибки. </remarks>
         private static double GetDouble(string message)
         {
             Console.Write(message);
