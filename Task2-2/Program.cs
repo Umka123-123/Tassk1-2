@@ -2,12 +2,32 @@ using System;
 
 namespace Task2_2
 {
+    /// <summary>
+    /// Коды ошибок программы.
+    /// </summary>
+    enum ErrorCode
+    {
+        /// <summary>
+        /// Ошибка отсутствует.
+        /// </summary>
+        None = 0,
+
+        /// <summary>
+        /// Ошибка преобразования к целому числу.
+        /// </summary>
+        ConvertToInt = 2
+    }
+
     internal class Program
     {
         private const int EvenDivisor = 2;
         private const int EvenFactor = 2;
         private const int OddAddend = 5;
 
+        /// <summary>
+        /// Точка входа в программу.
+        /// </summary>
+        /// <param name="args">Аргументы командной строки.</param>
         static void Main(string[] args)
         {
             int number = GetInt("number = ");
@@ -27,20 +47,24 @@ namespace Task2_2
             Console.WriteLine($"result = {result}");
         }
 
+        /// <summary>
+        /// Считывает целое число с клавиатуры.
+        /// </summary>
+        /// <param name="message">Приглашение для ввода.</param>
+        /// <returns>Введённое целое число.</returns>
         private static int GetInt(string message)
         {
-            while (true)
+            Console.Write(message);
+            string? input = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(input) || !int.TryParse(input, out int result))
             {
-                Console.Write(message);
-                string? input = Console.ReadLine();
-
-                if (int.TryParse(input, out int result))
-                {
-                    return result;
-                }
-
-                Console.WriteLine("Ошибка ввода. Введите целое число.");
+                Console.WriteLine("Введено не целое число");
+                Environment.Exit((int)ErrorCode.ConvertToInt);
+                return 0;
             }
+
+            return result;
         }
     }
 }
