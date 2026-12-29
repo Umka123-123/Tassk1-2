@@ -2,19 +2,55 @@ using System;
 
 namespace Task2_1
 {
+    /// <summary>
+    /// Действие, применяемое к числу.
+    /// </summary>
     enum ActionType
     {
+        /// <summary>
+        /// Оставить число без изменения.
+        /// </summary>
         None = 0,
+
+        /// <summary>
+        /// Увеличить число вдвое.
+        /// </summary>
         Double = 1,
+
+        /// <summary>
+        /// Увеличить число втрое.
+        /// </summary>
         Triple = 2
     }
 
+    /// <summary>
+    /// Коды ошибок программы.
+    /// </summary>
     enum ErrorCode
     {
+        /// <summary>
+        /// Ошибка отсутствует.
+        /// </summary>
         None = 0,
+
+        /// <summary>
+        /// Ошибка преобразования к перечислению.
+        /// </summary>
         ConvertEnum = 1,
+
+        /// <summary>
+        /// Ошибка преобразования к целому числу.
+        /// </summary>
         ConvertToInt = 2,
+
+        /// <summary>
+        /// Ошибка преобразования к вещественному числу.
+        /// </summary>
         ConvertToDouble = 3,
+
+        /// <summary>
+        /// Неправильный выбор действия.
+        /// </summary>
         ActionType = 4
     }
 
@@ -27,6 +63,10 @@ namespace Task2_1
         private const double DoubleFactor = 2.0;
         private const double TripleFactor = 3.0;
 
+        /// <summary>
+        /// Точка входа в программу.
+        /// </summary>
+        /// <param name="args">Аргументы командной строки.</param>
         static void Main(string[] args)
         {
             double number = GetNumber("number = ");
@@ -50,11 +90,21 @@ namespace Task2_1
             }
         }
 
+        /// <summary>
+        /// Умножает число на заданный множитель.
+        /// </summary>
+        /// <param name="number">Исходное число.</param>
+        /// <param name="factor">Множитель.</param>
+        /// <returns>Результат умножения.</returns>
         static double GetResult(double number, double factor)
         {
             return number * factor;
         }
 
+        /// <summary>
+        /// Запрашивает у пользователя выбор действия.
+        /// </summary>
+        /// <returns>Выбранное действие.</returns>
         static ActionType GetAction()
         {
             Console.WriteLine("Выберите действие:");
@@ -74,6 +124,11 @@ namespace Task2_1
             return (ActionType)choice;
         }
 
+        /// <summary>
+        /// Считывает вещественное число с клавиатуры.
+        /// </summary>
+        /// <param name="message">Приглашение для ввода.</param>
+        /// <returns>Введённое число.</returns>
         static double GetNumber(string message)
         {
             Console.Write(message);
