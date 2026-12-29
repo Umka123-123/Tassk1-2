@@ -1,42 +1,44 @@
+using System;
+
 namespace Task2_2
 {
     internal class Program
     {
-        /// <summary>
-        /// Точка входа в программу.
-        /// </summary>
+        private const int EvenDivisor = 2;
+        private const int EvenFactor = 2;
+        private const int OddAddend = 5;
+
         static void Main(string[] args)
         {
             int number = GetInt("number = ");
 
             int result;
-            if (number % 2 == 0)
+            if (number % EvenDivisor == 0)
             {
-                result = number * 2;
-                Console.WriteLine($"{number} — чётное, умножим на 2");
+                result = number * EvenFactor;
+                Console.WriteLine($"{number} — чётное, умножим на {EvenFactor}");
             }
             else
             {
-                result = number + 5;
-                Console.WriteLine($"{number} — нечётное, увеличим на 5");
+                result = number + OddAddend;
+                Console.WriteLine($"{number} — нечётное, увеличим на {OddAddend}");
             }
 
             Console.WriteLine($"result = {result}");
         }
 
-        /// <summary>
-        /// Считывает целое число с клавиатуры.
-        /// </summary>
-        /// <param name="message"> Приглашение для пользователя. </param>
-        /// <returns> Введённое число. </returns>
         private static int GetInt(string message)
         {
             while (true)
             {
                 Console.Write(message);
-                string input = Console.ReadLine();
+                string? input = Console.ReadLine();
+
                 if (int.TryParse(input, out int result))
+                {
                     return result;
+                }
+
                 Console.WriteLine("Ошибка ввода. Введите целое число.");
             }
         }
